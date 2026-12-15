@@ -63,6 +63,20 @@ take up to about five minutes to appear.
 A rebuilt APK is still needed for anything outside the page: the Java shell, the icon,
 permissions or the manifest.
 
+## Data check
+
+**Data check** in the toolbar audits whatever is loaded — the bundled dataset and your own
+edits alike — for the data contradicting itself: two operators holding the same frequencies,
+one operator with duplicate blocks, a band carrying more spectrum than it physically has, a
+legacy carrier sitting inside a newer block, and country notes that disagree with the block
+statuses. The dot on the button is red when something conflicts, amber when something is
+worth a look, green when nothing does. Tap a finding to open that country.
+
+These rules need no outside source, because they only compare the data with itself. They
+cannot tell you whether a block that is internally consistent is actually true: a carrier
+that never existed looks perfectly fine to them. A clean run means "nothing obviously
+broken", never "verified".
+
 ## Your data
 
 Edits live in the app's own storage and survive updates but not an uninstall. Use

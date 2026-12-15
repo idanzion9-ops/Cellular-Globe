@@ -292,6 +292,35 @@ table.al tr.dim td{opacity:.72}
 .sumlist .rg i{font-style:normal;width:7px;height:7px;border-radius:2px;display:inline-block;
   margin-right:5px;vertical-align:middle}
 
+
+/* ---------- data check ---------- */
+.chkbtn .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.chk-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chk-tot{font-family:var(--disp);font-size:13px;font-weight:600}
+.chk-sev{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--line2);
+  background:transparent;color:var(--txt3);font-weight:500;opacity:.65;text-decoration:line-through}
+.chk-sev:hover{opacity:1}
+.chk-sev.on{opacity:1;text-decoration:none;font-weight:600}
+.chk-sev.on.conflict{color:var(--sunset);border-color:color-mix(in srgb,var(--sunset) 55%,transparent);
+  background:color-mix(in srgb,var(--sunset) 12%,transparent)}
+.chk-sev.on.review{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 55%,transparent);
+  background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.chk-sev.on.info{color:var(--txt2);border-color:var(--line2);background:var(--panel2)}
+.chk-grp{margin-bottom:14px}
+.chk-grp h4{font-size:12.5px;display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--txt2)}
+.chk-grp h4 .ln{flex:1;height:1px;background:var(--line)}
+.chk-why{font-size:11.5px;color:var(--txt3);margin-bottom:7px;line-height:1.5}
+.chk-row{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);
+  border-radius:8px;margin-bottom:5px;background:var(--bg2);width:100%;text-align:left;font-size:12.5px}
+.chk-row:hover{border-color:var(--line2);background:var(--panel2)}
+.chk-row .bar{width:3px;align-self:stretch;border-radius:2px;flex:0 0 auto}
+.chk-row .cn{font-family:var(--disp);font-weight:600;font-size:11.5px;flex:0 0 auto;min-width:84px}
+.chk-row .ms{color:var(--txt2);font-variant-numeric:tabular-nums;line-height:1.5}
+.chk-clean{padding:30px 16px;text-align:center;color:var(--txt2)}
+.chk-clean b{display:block;font-family:var(--disp);font-size:16px;color:var(--ok);margin-bottom:5px}
+.chk-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--txt3);line-height:1.6}
+
 </style>
 </head>
 <body>
@@ -307,6 +336,8 @@ table.al tr.dim td{opacity:.72}
     </button>
     <div class="tools">
       <button class="btn sm" id="btnUpdate" hidden title="Pull the latest version from GitHub">Check for updates</button>
+      <button class="btn sm chkbtn" id="btnCheck" title="Audit the data for internal contradictions">
+        <span class="dot" id="chkDot" style="background:var(--txt3)"></span> Data check</button>
       <button class="btn sm" id="btnTheme" title="Switch light / dark">◐ Theme</button>
       <button class="btn sm" id="btnImport">Import JSON</button>
       <button class="btn sm" id="btnExport">Export JSON</button>
@@ -364,6 +395,16 @@ table.al tr.dim td{opacity:.72}
         <div class="chart"><div class="chart-inner" id="chart"></div></div>
         <div id="chartSummary"></div>
       </div>
+  </div>
+</div>
+
+<div class="fw" id="checkWin" hidden>
+  <div class="fw-box">
+    <header>
+      <h3>Data check</h3>
+      <button class="btn sm" id="chkClose">Close</button>
+    </header>
+    <div class="fw-body" id="chkBody"></div>
   </div>
 </div>
 
@@ -526,15 +567,16 @@ function bandLabel(tech, band){
    duplex spacing, so paired blocks stay consistent automatically.
    ============================================================ */
 const SEED = {
-version: 10,
-updated: "September 2026 (rev 8)",
+version: 11,
+updated: "December 2026 (rev 9)",
 countries: [
 
 {id:"IL", name:"Israel", flag:"🇮🇱", iso3:"ISR", mcc:"425",
- note:"Four network operators plus several MVNOs (Golan, We4G, 019, Rami Levy) that ride on host networks. 5G launched September 2020 on 700 MHz and 3.5 GHz.",
+ note:"Four network operators plus several MVNOs (Golan, We4G, 019, Rami Levy) that ride on host networks. 5G launched September 2020 on 700 MHz and 3.5 GHz. The 2G/3G switch-off slipped: the Ministry of Communications dropped the 31 December 2025 deadline, cleared the low bands for 5G on 1 February 2026 and let the legacy networks run on in reduced form higher up. Pelephone never had 2G. Metering and tracking devices may stay on 2G until the end of 2028, in some cases 2030.",
  operators:[
   {n:"Pelephone", mnc:"425-03", note:"Bezeq group. Started as a CDMA network; all CDMA carriers are long gone.", al:[
-    ["UMTS","B1",2110,2125,"sunset","3G being wound down"],
+    ["UMTS","B1",2110,2125,"sunset","Runs on under the revised shutdown plan"],
+    ["UMTS","B5",869,879,"retired","850 MHz 3G; the approved-sites extension expired 29 March 2026"],
     ["LTE","B1",2110,2125,"active"],
     ["LTE","B3",1860,1875,"active"],
     ["LTE","B7",2620,2640,"active"],
@@ -545,21 +587,21 @@ countries: [
     ["NR","n75",1482,1496,"licensed","1500 MHz supplementary downlink, not switched on"]
   ]},
   {n:"Cellcom", mnc:"425-02", note:"Hosts Golan Telecom and several MVNOs. Shares RAN elements with Partner in parts of the country.", al:[
-    ["GSM","B8",935,945,"sunset","Legacy 2G, minimal traffic"],
-    ["GSM","B3",1830,1835,"sunset"],
+    ["GSM","B8",935,945,"retired","900 MHz cleared for 5G on 1 February 2026"],
+    ["GSM","B3",1830,1835,"sunset","The surviving 2G carrier after the low band was cleared"],
     ["UMTS","B1",2125,2140,"sunset"],
+    ["UMTS","B5",879,889,"retired","850 MHz 3G; extension expired 29 March 2026"],
     ["LTE","B1",2125,2140,"active"],
     ["LTE","B3",1830,1845,"active"],
     ["LTE","B7",2640,2660,"active"],
     ["LTE","B28",768,778,"active"],
-    ["LTE","B8",935,945,"refarm","Being converted from GSM"],
+    ["LTE","B8",935,945,"active","Took over the 900 MHz block from GSM in February 2026"],
     ["NR","n78",3600,3700,"active","100 MHz"],
     ["NR","n28",768,778,"active"],
     ["NR","n75",1452,1467,"licensed","Held, no live carrier"]
   ]},
   {n:"Partner", mnc:"425-01", note:"Formerly Orange Israel. Runs a shared radio network with Hot Mobile.", al:[
-    ["GSM","B8",925,935,"sunset"],
-    ["GSM","B3",1845,1850,"sunset"],
+    ["GSM","B8",925,935,"retired","900 MHz cleared for 5G on 1 February 2026; no 1800 MHz 2G carrier"],
     ["UMTS","B1",2140,2155,"sunset"],
     ["UMTS","B8",925,935,"retired"],
     ["LTE","B1",2140,2155,"active"],
@@ -1914,6 +1956,7 @@ function render(){
     · <a href="https://www.spectrum-tracker.com/${encodeURIComponent(c.name)}" target="_blank" rel="noopener">spectrum-tracker.com</a>
     · last edited ${esc(DATA.updated||"—")}`;
 
+  if(typeof refreshCheckDot === "function") refreshCheckDot();
   $("#cpickFlag").textContent = c.flag || "🏳";
   $("#cpickName").textContent = c.name;
   if(chartWinOpen()){ $("#fwName").textContent = c.name; renderChart(c); }
@@ -1940,6 +1983,7 @@ $("#ovl").addEventListener("click", e=>{ if(e.target.id==="ovl") closeModal(); }
 document.addEventListener("keydown", e=>{
   if(e.key!=="Escape") return;
   if(!$("#ovl").hidden) return closeModal();
+  if(checkWinOpen()) return closeCheckWin();
   if(chartWinOpen()) return closeChartWin();
   if(cMenuOpen()) return closeCMenu();
 });
@@ -2198,8 +2242,167 @@ try{
   chk.onclick = ()=>{ try{ Bridge.checkUpdate(); }catch(e){ show("Update check is only available in the app.", null); } };
 })();
 
+/* ============================================================
+   DATA CHECK
+   Rules that need no outside source: they look only for the data
+   contradicting itself. A clean run does not mean the data is true.
+   ============================================================ */
+const CHK_KINDS = {
+  "cross-operator overlap": {sev:"conflict", why:"Spectrum is licensed exclusively, so two operators cannot hold the same frequencies. Either one block's edges are wrong, or the two share a network and should say so in the operator note."},
+  "same-tech self overlap": {sev:"conflict", why:"One operator has two blocks of the same technology covering the same frequencies. One of them is a duplicate or has the wrong edges."},
+  "band overrun":           {sev:"conflict", why:"The blocks recorded here add up to more spectrum than the band physically contains."},
+  "legacy inside newer":    {sev:"review",   why:"A 2G or 3G carrier is recorded inside the same operator's newer block in the same band. That is how refarming often looks on paper, but it double-counts the spectrum — and it is where a legacy carrier that no longer exists tends to hide. Check whether the old carrier is really still there."},
+  "note vs status":         {sev:"review",   why:"The country note says a generation has been switched off, but blocks of it are still marked as being on air."},
+  "declared sharing":       {sev:"info",   why:"These operators overlap, but both describe a shared or wholesale network in their notes, so holding the same frequencies is expected. Listed so the claim stays visible rather than silently excused."},
+  "nothing on air":         {sev:"info",     why:"This operator holds spectrum but has no in-service block. Correct for a wholesale licensee or a pending new entrant; otherwise something is missing."}
+};
+const SEV_COLOR = {conflict:"var(--sunset)", review:"var(--warn)", info:"var(--txt3)"};
+/* "GSM" + bandLabel("GSM","B3") would read "GSM GSM 1800" */
+const techBand = (t,b) => { const l = bandLabel(t,b); return l.startsWith(t) ? l : t+" "+l; };
+let chkSev = new Set(["conflict","review","info"]);
+
+function runCheck(){
+  const out = [];
+  const push = (kind, ci, msg) => out.push({kind, sev:CHK_KINDS[kind].sev, ci, country:DATA.countries[ci].name, msg});
+  const ovl = (a,b) => Math.min(a[1],b[1]) - Math.max(a[0],b[0]) > 0.001;
+  const notional = s => s === "retired" || s === "planned";
+
+  DATA.countries.forEach((c, ci) => {
+    const rows = [];
+    c.operators.forEach(o => o.al.forEach(a => rows.push(
+      {op:o.n, tech:a[0], band:canonBand(a[1]), lo:a[2], hi:a[3], st:a[4]})));
+
+    const shares = {};
+    c.operators.forEach(o => { shares[o.n] = /shar|wholesale|pool/i.test(o.note||""); });
+    for(let i=0;i<rows.length;i++) for(let j=i+1;j<rows.length;j++){
+      const x=rows[i], y=rows[j];
+      if(x.op===y.op || x.band!==y.band) continue;
+      if(!ovl([x.lo,x.hi],[y.lo,y.hi])) continue;
+      if(notional(x.st) && notional(y.st)) continue;
+      const declared = shares[x.op] && shares[y.op];
+      push(declared ? "declared sharing" : "cross-operator overlap", ci,
+        `${x.op} ${techBand(x.tech,x.band)} ${x.lo}–${x.hi} overlaps ${y.op} ${y.tech} ${y.lo}–${y.hi}`);
+    }
+
+    c.operators.forEach(o => {
+      const r = o.al.map(a => ({tech:a[0], band:canonBand(a[1]), lo:a[2], hi:a[3]}));
+      for(let i=0;i<r.length;i++) for(let j=i+1;j<r.length;j++){
+        const x=r[i], y=r[j];
+        if(x.band!==y.band || !ovl([x.lo,x.hi],[y.lo,y.hi])) continue;
+        if(x.tech===y.tech){
+          push("same-tech self overlap", ci,
+            `${o.n}: ${techBand(x.tech,x.band)} ${x.lo}–${x.hi} and ${y.lo}–${y.hi}`);
+        } else {
+          const exact = Math.abs(x.lo-y.lo)<0.001 && Math.abs(x.hi-y.hi)<0.001;
+          const rank = {GSM:0, UMTS:1, LTE:2, NR:3};
+          if(!exact && rank[x.tech] !== undefined && rank[y.tech] !== undefined
+             && Math.abs(rank[x.tech]-rank[y.tech]) >= 1 && rank[x.tech] < 2 !== rank[y.tech] < 2){
+            const old_ = rank[x.tech] < rank[y.tech] ? x : y, nw = old_ === x ? y : x;
+            push("legacy inside newer", ci,
+              `${o.n}: ${techBand(old_.tech,old_.band)} ${old_.lo}–${old_.hi} inside ${nw.tech} ${nw.lo}–${nw.hi}`);
+          }
+        }
+      }
+      if(!o.al.some(a => isLive(a[4]))) push("nothing on air", ci, `${o.n} holds spectrum but nothing is in service`);
+    });
+
+    const note = c.note || "";
+    [["3G","UMTS"],["2G","GSM"]].forEach(([gen,tech]) => {
+      if(!new RegExp(gen + "[^.]{0,80}(switch|shut|cleared|turned off)", "i").test(note)) return;
+      rows.filter(r => r.tech===tech && isLive(r.st)).forEach(r =>
+        push("note vs status", ci, `the note says ${gen} is being switched off, but ${r.op} ${techBand(r.tech,r.band)} is still on air`));
+    });
+
+    const byBand = {};
+    rows.filter(r => !notional(r.st)).forEach(r => (byBand[r.band] = byBand[r.band]||[]).push([r.lo,r.hi]));
+    Object.entries(byBand).forEach(([bd,list]) => {
+      const B = BAND[bd]; if(!B) return;
+      const used = mergeRanges(list).reduce((s,r) => s + (r[1]-r[0]), 0);
+      const width = B.dl[1] - B.dl[0];
+      if(used > width + 0.001)
+        push("band overrun", ci, `${bd}: ${r1(used)} MHz recorded in a ${width} MHz band`);
+    });
+  });
+  return out;
+}
+
+function renderCheck(){
+  const all = runCheck();
+  const host = $("#chkBody");
+  const counts = {conflict:0, review:0, info:0};
+  all.forEach(f => counts[f.sev]++);
+
+  const head = `<div class="chk-head">
+      <span class="chk-tot">${all.length} finding${all.length===1?"":"s"} across ${DATA.countries.length} countries</span>
+      ${["conflict","review","info"].map(s =>
+        `<button class="chk-sev ${s} ${chkSev.has(s)?"on":""}" data-sev="${s}">${counts[s]} ${
+          s==="conflict" ? "conflict"+(counts[s]===1?"":"s")
+          : s==="review" ? "worth a look"
+          : "note"+(counts[s]===1?"":"s")}</button>`).join("")}
+    </div>`;
+
+  const shown = all.filter(f => chkSev.has(f.sev));
+  let body;
+  if(!all.length){
+    body = `<div class="chk-clean"><b>Nothing contradicts itself.</b>
+      No overlapping licences, no duplicated blocks, no band over its capacity.</div>`;
+  } else if(!shown.length){
+    body = `<div class="chk-clean" style="color:var(--txt3)">Every category is switched off above.</div>`;
+  } else {
+    const byKind = {};
+    shown.forEach(f => (byKind[f.kind] = byKind[f.kind]||[]).push(f));
+    const order = Object.keys(CHK_KINDS).filter(k => byKind[k]);
+    body = order.map(k => {
+      const list = byKind[k], sev = CHK_KINDS[k].sev;
+      return `<div class="chk-grp">
+        <h4><span style="color:${SEV_COLOR[sev]}">${esc(k)}</span>
+            <span class="ln"></span><span class="cnt">${list.length}</span></h4>
+        <div class="chk-why">${esc(CHK_KINDS[k].why)}</div>
+        ${list.map(f => `<button class="chk-row" data-ci="${f.ci}">
+            <span class="bar" style="background:${SEV_COLOR[sev]}"></span>
+            <span class="cn">${esc(f.country)}</span>
+            <span class="ms">${esc(f.msg)}</span></button>`).join("")}
+      </div>`;
+    }).join("");
+  }
+
+  host.innerHTML = head + body + `<div class="chk-foot">
+      These rules only look for the data contradicting itself, which needs no outside source.
+      They cannot tell you whether a block that is internally consistent is actually true —
+      a carrier that never existed looks perfectly fine here. Treat a clean run as "nothing
+      obviously broken", not as "verified". Tap any finding to open that country.</div>`;
+
+  host.querySelectorAll(".chk-sev").forEach(b => b.onclick = () => {
+    const s = b.dataset.sev;
+    chkSev.has(s) ? chkSev.delete(s) : chkSev.add(s);
+    renderCheck();
+  });
+  host.querySelectorAll(".chk-row").forEach(b => b.onclick = () => {
+    sel = +b.dataset.ci; closeCheckWin(); render(); window.scrollTo({top:0, behavior:"smooth"});
+  });
+  return counts;
+}
+
+function refreshCheckDot(){
+  const c = runCheck().reduce((a,f) => (a[f.sev]++, a), {conflict:0, review:0, info:0});
+  const dot = $("#chkDot");
+  if(dot) dot.style.background = c.conflict ? "var(--sunset)" : c.review ? "var(--warn)" : "var(--ok)";
+  if($("#btnCheck")) $("#btnCheck").title = c.conflict
+    ? `${c.conflict} conflict${c.conflict===1?"":"s"} in the data`
+    : c.review ? `${c.review} thing${c.review===1?"":"s"} worth a look`
+    : "Nothing contradicts itself";
+}
+function openCheckWin(){ $("#checkWin").hidden = false; renderCheck(); }
+function closeCheckWin(){ $("#checkWin").hidden = true; }
+const checkWinOpen = () => !$("#checkWin").hidden;
+
+$("#btnCheck").onclick = openCheckWin;
+$("#chkClose").onclick = closeCheckWin;
+$("#checkWin").addEventListener("click", e => { if(e.target.id==="checkWin") closeCheckWin(); });
+
 DATA = load();
 render();
+refreshCheckDot();
 
 </script>
 <script>

@@ -309,6 +309,8 @@ public class MainActivity extends Activity {
                         + "var o=document.getElementById('ovl');"
                         + "if(o&&!o.hidden){o.hidden=true;var m=document.getElementById('modal');"
                         + "if(m)m.innerHTML='';return 'closed';}"
+                        + "var k=document.getElementById('checkWin');"
+                        + "if(k&&!k.hidden){k.hidden=true;return 'closed';}"
                         + "var w=document.getElementById('chartWin');"
                         + "if(w&&!w.hidden){w.hidden=true;return 'closed';}"
                         + "var c=document.getElementById('cmenu');"
